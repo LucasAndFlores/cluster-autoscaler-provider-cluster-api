@@ -17,6 +17,7 @@ limitations under the License.
 package clusterapi
 
 import (
+	"context"
 	"fmt"
 	"path"
 	"time"
@@ -60,11 +61,11 @@ func (p *provider) Name() string {
 	return p.providerName
 }
 
-func (p *provider) GetResourceLimiter() (*cloudprovider.ResourceLimiter, error) {
+func (p *provider) GetResourceLimiter(context.Context) (*cloudprovider.ResourceLimiter, error) {
 	return p.resourceLimiter, nil
 }
 
-func (p *provider) NodeGroups() []cloudprovider.NodeGroup {
+func (p *provider) NodeGroups(context.Context) []cloudprovider.NodeGroup {
 	nodegroups, err := p.controller.nodeGroups(p.nodeDeletionBatcherInterval)
 	if err != nil {
 		klog.Errorf("error getting node groups: %v", err)
@@ -73,7 +74,7 @@ func (p *provider) NodeGroups() []cloudprovider.NodeGroup {
 	return nodegroups
 }
 
-func (p *provider) NodeGroupForNode(node *corev1.Node) (cloudprovider.NodeGroup, error) {
+func (p *provider) NodeGroupForNode(_ context.Context, node *corev1.Node) (cloudprovider.NodeGroup, error) {
 	ng, err := p.controller.nodeGroupForNode(node, p.nodeDeletionBatcherInterval)
 	if err != nil {
 		return nil, err
@@ -85,7 +86,7 @@ func (p *provider) NodeGroupForNode(node *corev1.Node) (cloudprovider.NodeGroup,
 }
 
 // HasInstance returns whether a given node has a corresponding instance in this cloud provider
-func (p *provider) HasInstance(node *corev1.Node) (bool, error) {
+func (p *provider) HasInstance(_ context.Context, node *corev1.Node) (bool, error) {
 	machineID := node.Annotations[machineAnnotationKey]
 	ns := node.Annotations[clusterNamespaceAnnotationKey]
 
@@ -97,15 +98,16 @@ func (p *provider) HasInstance(node *corev1.Node) (bool, error) {
 	return false, fmt.Errorf("machine not found for node %s: %v", node.Name, err)
 }
 
-func (*provider) Pricing() (cloudprovider.PricingModel, errors.AutoscalerError) {
+func (*provider) Pricing(context.Context) (cloudprovider.PricingModel, errors.AutoscalerError) {
 	return nil, cloudprovider.ErrNotImplemented
 }
 
-func (*provider) GetAvailableMachineTypes() ([]string, error) {
+func (*provider) GetAvailableMachineTypes(context.Context) ([]string, error) {
 	return []string{}, nil
 }
 
 func (*provider) NewNodeGroup(
+	_ context.Context,
 	machineType string,
 	labels map[string]string,
 	systemLabels map[string]string,
@@ -115,11 +117,11 @@ func (*provider) NewNodeGroup(
 	return nil, cloudprovider.ErrNotImplemented
 }
 
-func (*provider) Cleanup() error {
+func (*provider) Cleanup(context.Context) error {
 	return nil
 }
 
-func (p *provider) Refresh() error {
+func (p *provider) Refresh(context.Context) error {
 	return nil
 }
 
@@ -129,20 +131,20 @@ func (p *provider) GetInstanceID(node *corev1.Node) string {
 }
 
 // GetAvailableGPUTypes return all available GPU types cloud provider supports.
-func (p *provider) GetAvailableGPUTypes() map[string]struct{} {
+func (p *provider) GetAvailableGPUTypes(context.Context) map[string]struct{} {
 	// TODO: implement this
 	return nil
 }
 
 // GPULabel returns the label added to nodes with GPU resource.
-func (p *provider) GPULabel() string {
+func (p *provider) GPULabel(context.Context) string {
 	return GPULabel
 }
 
 // GetNodeGpuConfig returns the label, type and resource name for the GPU added to node. If node doesn't have
 // any GPUs, it returns nil.
-func (p *provider) GetNodeGpuConfig(node *corev1.Node) *cloudprovider.GpuConfig {
-	return gpu.GetNodeGPUFromCloudProvider(p, node)
+func (p *provider) GetNodeGpuConfig(ctx context.Context, node *corev1.Node) *cloudprovider.GpuConfig {
+	return gpu.GetNodeGPUFromCloudProvider(ctx, p, node)
 }
 
 func newProvider(
@@ -226,5 +228,5 @@ func BuildClusterAPI(opts *coreoptions.AutoscalerOptions, do cloudprovider.NodeG
 		klog.Fatal(err)
 	}
 
-	return newProvider(cloudprovider.ClusterAPIProviderName, rl, controller, opts.NodeDeletionBatcherInterval)
+	return newProvider(ProviderName, rl, controller, opts.NodeDeletionBatcherInterval)
 }

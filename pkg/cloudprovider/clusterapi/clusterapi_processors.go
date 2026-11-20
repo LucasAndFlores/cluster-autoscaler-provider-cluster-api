@@ -17,11 +17,12 @@ limitations under the License.
 package clusterapi
 
 import (
+	"context"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
 	klog "k8s.io/klog/v2"
-	"sigs.k8s.io/cluster-autoscaler/pkg/context"
+	ca_context "sigs.k8s.io/cluster-autoscaler/pkg/context"
 	"sigs.k8s.io/cluster-autoscaler/pkg/utils/errors"
 )
 
@@ -42,13 +43,13 @@ func NewScaleDownNodeUpgradeProcessor(c *machineController, nodeDeletionBatcherI
 }
 
 // GetPodDestinationCandidates returns nodes as is no processing is required here
-func (p *ScaleDownNodeUpgradeProcessor) GetPodDestinationCandidates(ctx *context.AutoscalingContext,
+func (p *ScaleDownNodeUpgradeProcessor) GetPodDestinationCandidates(ctx *ca_context.AutoscalingContext,
 	nodes []*corev1.Node) ([]*corev1.Node, errors.AutoscalerError) {
 	return nodes, nil
 }
 
 // GetScaleDownCandidates returns filter nodes based on if scale down is enabled or disabled per nodegroup.
-func (p *ScaleDownNodeUpgradeProcessor) GetScaleDownCandidates(ctx *context.AutoscalingContext,
+func (p *ScaleDownNodeUpgradeProcessor) GetScaleDownCandidates(_ context.Context, ctx *ca_context.AutoscalingContext,
 	nodes []*corev1.Node) ([]*corev1.Node, errors.AutoscalerError) {
 	result := []*corev1.Node{}
 
