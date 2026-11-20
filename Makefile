@@ -77,22 +77,11 @@ benchmark: ## Run benchmarks in both Go modules without running tests.
 	go test -bench=. -run='^$$' -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)
 	go -C apis test -bench=. -run='^$$' -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) ./...
 
-dev-release: dev-release-arch-$(GOARCH) ## Build and interactively publish the current-architecture image.
-
-dev-release-arch-%: make-image-arch-%
-	$(MAKE) push-image-arch-$*
-	@echo "Release ${TAG}${FOR_PROVIDER}-$* completed"
-
 make-image: make-image-arch-$(GOARCH) ## Build and load an image for the current architecture.
 
 make-image-arch-%:
 	docker buildx build --load $(IMAGE_BUILD_ARGS)
 	@echo "Image ${TAG}${FOR_PROVIDER}-$* completed"
-
-push-image: push-image-arch-$(GOARCH) ## Interactively publish an existing current-architecture image.
-
-push-image-arch-%:
-	./push_image.sh ${IMAGE}-$*:${TAG}
 
 # Publish single-platform manifests for docker manifest create.
 push-release-image-arch-%:
