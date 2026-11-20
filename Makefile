@@ -1,5 +1,5 @@
 ALL_ARCH = amd64 arm64 s390x
-.PHONY: all help build test-unit test-ci benchmark clean generate manifests \
+.PHONY: all help build test-unit test-ci benchmark clean \
 	fmt fmt-check format make-image push-image push-manifest dev-release \
 	execute-release release-validate release build-in-docker container test-in-docker
 all: $(addprefix build-arch-,$(ALL_ARCH)) ## Build binaries for all supported architectures.
@@ -67,15 +67,13 @@ build: ## Build a binary for the current architecture (override with GOARCH).
 build-arch-%: ## Build a binary for the architecture specified by the target suffix.
 	$(ENVVAR) GOOS=$(GOOS) GOARCH=$* go build -o $(BINARY_NAME)-$* $(LDFLAGS_FLAG) $(TAGS_FLAG)
 
-test-unit: ## Run race-enabled unit tests and checks in both Go modules.
+test-unit: ## Run race-enabled unit tests and checks.
 	go test -race -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)
-	go -C apis test -race -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) ./...
 
 test-ci: test-unit ## Run the same unit-test checks in CI.
 
-benchmark: ## Run benchmarks in both Go modules without running tests.
+benchmark: ## Run benchmarks without running tests.
 	go test -bench=. -run='^$$' -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)
-	go -C apis test -bench=. -run='^$$' -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) ./...
 
 make-image: make-image-arch-$(GOARCH) ## Build and load an image for the current architecture.
 
@@ -101,16 +99,10 @@ clean: clean-arch-$(GOARCH) ## Remove the current-architecture binary (override 
 clean-arch-%:
 	rm -f $(BINARY_NAME)-$*
 
-generate: ## Generate API deepcopy implementations.
-	$(MAKE) -C apis generate
-
-manifests: ## Generate API CRD, RBAC, and webhook manifests.
-	$(MAKE) -C apis manifests
-
-fmt: ## Format Go files in both modules.
+fmt: ## Format Go files.
 	find . -type d \( -name .git -o -name vendor -o -name bin \) -prune -o -type f -name '*.go' -exec gofmt -s -w {} +
 
-fmt-check: ## Check Go formatting in both modules without changing files.
+fmt-check: ## Check Go formatting without changing files.
 	@files="$$(find . -type d \( -name .git -o -name vendor -o -name bin \) -prune -o -type f -name '*.go' -exec gofmt -s -l {} +)" || exit $$?; \
 	if [ -n "$$files" ]; then \
 		printf 'Go files requiring formatting:\n%s\n' "$$files" >&2; \
@@ -143,7 +135,7 @@ container: container-arch-$(GOARCH) ## Build and load an image using the multist
 container-arch-%: make-image-arch-%
 	@echo "Full in-docker image ${TAG}${FOR_PROVIDER}-$* completed"
 
-test-in-docker: ## Run both-module unit tests using the Go container image.
+test-in-docker: ## Run unit tests using the Go container image.
 	docker run --rm -v "$(CURDIR):/workspace:Z" -w /workspace "$(GO_IMAGE)" \
 		make test-unit VERSION="$(VERSION)" \
 		GO_TEST_DEFAULT_ANALYZERS="$(GO_TEST_DEFAULT_ANALYZERS)" \
