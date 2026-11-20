@@ -29,7 +29,7 @@ This loads `YOUR_REGISTRY/cluster-autoscaler-provider-capi-amd64:YOUR_TAG` into 
 
 ## Install
 
-The example below runs the autoscaler in a cluster that is both the Cluster API management cluster and the workload cluster (`clusterAPIMode=incluster-incluster`, the chart default). The service account needs permission to watch workload Pods and Nodes and to read and scale Cluster API resources. See the [Cluster API provider guide](pkg/cloudprovider/clusterapi/README.md) for separate-cluster kubeconfigs, required permissions, and other deployment layouts.
+The example below runs the autoscaler in a cluster that is both the Cluster API management cluster and the workload cluster (`clusterAPIMode=incluster-incluster`, the chart default). The service account needs permission to watch workload Pods and Nodes and to read and scale Cluster API resources. See the [Cluster API provider guide](docs/cluster-api-provider-guide.md) for separate-cluster kubeconfigs, required permissions, and other deployment layouts.
 
 Annotate each scalable MachineDeployment, MachineSet, or supported MachinePool with minimum and maximum sizes. For example:
 
@@ -67,16 +67,16 @@ Replace `YOUR_REGISTRY` and `YOUR_TAG` in both commands, and choose the namespac
 
 ## Code and docs
 
-The provider keeps the Go module path `k8s.io/autoscaler/cluster-autoscaler` and imports the provider-agnostic core from `sigs.k8s.io/cluster-autoscaler`. Its API types and generated clients come from the published `k8s.io/autoscaler/cluster-autoscaler/apis` module rather than a local `apis/` directory.
+The provider keeps the Go module path `k8s.io/autoscaler/cluster-autoscaler` and imports the provider-agnostic core from `sigs.k8s.io/cluster-autoscaler`.
 
 | Path | Contents |
 | --- | --- |
 | [main.go](main.go) | Application entry point and provider registration |
-| [pkg/cloudprovider/clusterapi](pkg/cloudprovider/clusterapi) | Cluster API provider implementation and [configuration guide](pkg/cloudprovider/clusterapi/README.md) |
+| [pkg/cloudprovider/clusterapi](pkg/cloudprovider/clusterapi) | Cluster API provider implementation |
 | [pkg/version](pkg/version) | Build version |
 | [charts/cluster-autoscaler](charts/cluster-autoscaler) | Multi-provider Helm chart; use the CAPI image and values above |
 | [hack](hack) | Development scripts |
 
 ## Contribute and get help
 
-For Cluster API configuration and troubleshooting, start with the [provider guide](pkg/cloudprovider/clusterapi/README.md) and the [chart guide](charts/cluster-autoscaler/README.md). For issues with this provider, use the [repository issue tracker](https://github.com/LucasAndFlores/cluster-autoscaler-provider-cluster-api/issues).
+For Cluster API configuration and troubleshooting, start with the [provider guide](docs/cluster-api-provider-guide.md) and the [chart guide](charts/cluster-autoscaler/README.md). For issues with this provider, use the [repository issue tracker](https://github.com/LucasAndFlores/cluster-autoscaler-provider-cluster-api/issues).
