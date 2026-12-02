@@ -1,12 +1,12 @@
 ALL_ARCH = amd64 arm64 s390x
-.PHONY: all help build test-unit test-ci benchmark clean \
+.PHONY: all help build test-unit test-ci e2e-images test-e2e benchmark clean \
 	fmt fmt-check format make-image push-image push-manifest dev-release \
 	execute-release release-validate release build-in-docker container test-in-docker
 all: $(addprefix build-arch-,$(ALL_ARCH)) ## Build binaries for all supported architectures.
 
 GO_TEST_DEFAULT_ANALYZERS ?= all
 # Local unit-test packages; cluster-dependent e2e tests are run separately.
-UNIT_TEST_PACKAGES ?= . ./cloudprovider/... ./version/...
+UNIT_TEST_PACKAGES ?= . ./pkg/...
 TAG ?= dev
 LDFLAGS ?= -s
 ENVVAR = CGO_ENABLED=0
@@ -71,6 +71,14 @@ test-unit: ## Run race-enabled unit tests and checks.
 	go test -race -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)
 
 test-ci: test-unit ## Run the same unit-test checks in CI.
+
+e2e-images: ## Build the local CAPI/Kubemark e2e images with Dockerfiles.
+	docker buildx build --load --platform linux/amd64 -t localhost/e2e/capk:v0.13.0 -f test/images/Dockerfile.capk test/images
+	docker buildx build --load --platform linux/amd64 -t localhost/e2e/kubemark:v1.37.0 -f test/images/Dockerfile.kubemark test/images
+	docker buildx build --load --platform linux/amd64 --build-arg GOARCH=amd64 -t localhost/e2e/autoscaler:dev -f Dockerfile .
+
+test-e2e: e2e-images ## Build local images, then run the CAPI/Kubemark scale-up suite.
+	$(MAKE) -C test test-e2e
 
 benchmark: ## Run benchmarks without running tests.
 	go test -bench=. -run='^$$' -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)

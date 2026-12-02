@@ -1,0 +1,7 @@
+FROM golang:1.26 AS build
+ADD https://codeload.github.com/kubernetes/kubernetes/tar.gz/f54c212e3a2f75d674b717a9b29052b20b60aefc /tmp/source.tar.gz
+RUN mkdir /src && tar -xzf /tmp/source.tar.gz -C /src --strip-components=1
+WORKDIR /src
+RUN CGO_ENABLED=0 make all WHAT=cmd/kubemark
+FROM registry.k8s.io/build-image/go-runner:v2.3.1-go1.17.2-bullseye.0
+COPY --from=build /src/_output/bin/kubemark /kubemark

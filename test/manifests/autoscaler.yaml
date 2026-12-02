@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ${CLUSTER_NAME}-kubeconfigs
+  namespace: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${CLUSTER_NAME}-autoscaler
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${CLUSTER_NAME}-autoscaler
+  template:
+    metadata:
+      labels:
+        app: ${CLUSTER_NAME}-autoscaler
+    spec:
+      containers:
+      - name: autoscaler
+        image: localhost/e2e/autoscaler:dev
+        imagePullPolicy: IfNotPresent
+        command: ["/cluster-autoscaler-provider-capi"]
+        args:
+        - --cloud-provider=clusterapi
+        - --kubeconfig=/etc/kube/workload
+        - --cloud-config=/etc/kube/management
+        - --node-group-auto-discovery=clusterapi:namespace=default,clusterName=${CLUSTER_NAME}
+        - --scale-down-enabled=false
+        - --scan-interval=10s
+        volumeMounts:
+        - name: kubeconfigs
+          mountPath: /etc/kube
+          readOnly: true
+      volumes:
+      - name: kubeconfigs
+        secret:
+          secretName: ${CLUSTER_NAME}-kubeconfigs
