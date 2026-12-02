@@ -3,6 +3,7 @@ approvers:
 - BigDarkClown
 - towca
 - x13n
+- LucasAndFlores
 reviewers:
 - aleksandra-malinowska
 - BigDarkClown
@@ -10,5 +11,6 @@ reviewers:
 - elmiko
 - mtrqq
 - norbertcyran
+- LucasAndFlores
 labels:
 - area/cluster-autoscaler
