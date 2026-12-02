@@ -1,0 +1,9 @@
+FROM golang:1.27 AS build
+ADD https://codeload.github.com/kubernetes-sigs/cluster-api-provider-kubemark/tar.gz/53f20c0287b1f04b456a66b94d9328fa28f9d323 /tmp/source.tar.gz
+RUN mkdir /src && tar -xzf /tmp/source.tar.gz -C /src --strip-components=1
+WORKDIR /src
+RUN CGO_ENABLED=0 go build -o /manager .
+FROM gcr.io/distroless/static:nonroot
+COPY --from=build /manager /manager
+USER nonroot:nonroot
+ENTRYPOINT ["/manager"]

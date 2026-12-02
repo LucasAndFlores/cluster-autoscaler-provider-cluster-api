@@ -1,0 +1,4 @@
+providers:
+- name: kubemark
+  url: ${CAPK_COMPONENTS_PATH}
+  type: InfrastructureProvider
