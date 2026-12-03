@@ -77,7 +77,9 @@ e2e-images: ## Build the local CAPI/Kubemark e2e images with Dockerfiles.
 	docker buildx build --load --platform linux/amd64 -t localhost/e2e/kubemark:v1.37.0 -f test/images/Dockerfile.kubemark test/images
 	docker buildx build --load --platform linux/amd64 --build-arg GOARCH=amd64 -t localhost/e2e/autoscaler:dev -f Dockerfile .
 
-test-e2e: e2e-images ## Build local images, then run the CAPI/Kubemark scale-up suite.
+test-e2e: ## Check prerequisites, build local images, then run the CAPI/Kubemark scale-up suite.
+	$(MAKE) -C test check-e2e-deps
+	$(MAKE) e2e-images
 	$(MAKE) -C test test-e2e
 
 benchmark: ## Run benchmarks without running tests.
