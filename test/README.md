@@ -6,11 +6,14 @@ workers.
 
 ## Requirements
 
-- Linux/amd64 with a running Docker daemon and the Docker CLI. The daemon must
-  be able to run kind and CAPI's Docker provider (including mounting its socket).
+- Linux/amd64 with the Docker CLI, buildx, and an accessible running daemon.
+  The daemon must support mounting its socket into containers.
 - Go 1.26 or newer, Make, enough local disk/RAM for Kubernetes images and a
   one-time Kubernetes-source build, and network access to upstream images and
   CAPI/CAPD release manifests.
+
+Check dependencies with `make -C test check-e2e-deps`. On Ubuntu Linux/amd64,
+install missing dependencies with `make -C test install-e2e-deps`.
 
 From the repository root, run:
 
