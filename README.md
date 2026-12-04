@@ -1,20 +1,18 @@
 # Cluster Autoscaler provider for Cluster API
 
-This provider runs [Cluster Autoscaler](https://github.com/kubernetes-sigs/cluster-autoscaler) with [Cluster API](https://cluster-api.sigs.k8s.io/). It adds machines when Pods cannot be scheduled and removes unneeded machines through Cluster API resources.
+This provider runs [Cluster Autoscaler](https://github.com/kubernetes-sigs/cluster-autoscaler) with [Cluster API](https://cluster-api.sigs.k8s.io/).
 
 ## Status
 
-Build and publish your own container image before deploying this provider. The chart in this repository also supports other cloud providers; its default image is the upstream Cluster Autoscaler image, **not** this provider's image. Override `cloudProvider`, `image.repository`, and `image.tag` as shown below.
-
-Use a Cluster Autoscaler release that matches your cluster's Kubernetes minor version. This repository currently depends on the Kubernetes 1.37 and Cluster Autoscaler 1.37 libraries; those dependency versions are not a claim of tested cluster compatibility. Do not run another autoscaler against the same node groups. Force deletion that bypasses node group limits is not implemented.
+Use a Cluster Autoscaler release that matches your cluster's Kubernetes minor version. This repository currently depends on the Kubernetes 1.37 and Cluster Autoscaler 1.37 libraries.
 
 ## Build and test
 
-Use Go 1.26 or later, Git, and Make. Race-enabled tests also need a C toolchain. Helm is needed to render the chart.
+Use Go 1.26 or later, Git, and Make. Helm is needed to render the chart.
 
 ```sh
 make build
-make test-ci UNIT_TEST_PACKAGES='. ./pkg/cloudprovider/... ./pkg/version/...'
+make test-ci
 ```
 
 `make build` writes `cluster-autoscaler-provider-capi-<arch>` for Linux by default. The explicit `UNIT_TEST_PACKAGES` override is needed because the Makefile's current defaults omit the `pkg/` prefix. Local unit tests do not require a Kubernetes cluster.
@@ -66,8 +64,6 @@ helm upgrade --install cluster-autoscaler charts/cluster-autoscaler \
 Replace `YOUR_REGISTRY` and `YOUR_TAG` in both commands, and choose the namespace where your scalable Cluster API resources live. If you enable CapacityBuffer, CapacityQuota, or ProvisioningRequest features, install their CRDs separately from the [matching upstream autoscaler APIs](https://github.com/kubernetes/autoscaler/tree/157f7565d9b6/cluster-autoscaler/apis/config/crd); this repository no longer carries local CRD manifests.
 
 ## Code and docs
-
-The provider keeps the Go module path `k8s.io/autoscaler/cluster-autoscaler` and imports the provider-agnostic core from `sigs.k8s.io/cluster-autoscaler`.
 
 | Path | Contents |
 | --- | --- |
