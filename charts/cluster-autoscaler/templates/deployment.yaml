@@ -63,7 +63,11 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: "{{ .Values.image.pullPolicy }}"
           command:
+          {{- if eq .Values.cloudProvider "clusterapi" }}
+            - /cluster-autoscaler-provider-capi
+          {{- else }}
             - ./cluster-autoscaler
+          {{- end }}
             - --cloud-provider={{ .Values.cloudProvider }}
           {{- if and (eq .Values.cloudProvider "clusterapi") (eq .Values.clusterAPIMode "kubeconfig-incluster") }}
             - --namespace={{ .Values.clusterAPIConfigMapsNamespace | default "kube-system" }}

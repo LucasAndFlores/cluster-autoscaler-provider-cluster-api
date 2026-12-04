@@ -1,0 +1,15 @@
+approvers:
+- enxebre
+- elmiko
+- hardikdr
+- LucasAndFlores
+reviewers:
+- enxebre
+- elmiko
+- hardikdr
+- jackfrancis
+- arunmk
+- LucasAndFlores
+
+labels:
+- area/provider/cluster-api
