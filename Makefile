@@ -70,7 +70,7 @@ build-arch-%: ## Build a binary for the architecture specified by the target suf
 test-unit: ## Run race-enabled unit tests and checks.
 	go test -race -vet="$(GO_TEST_DEFAULT_ANALYZERS)" $(TAGS_FLAG) $(UNIT_TEST_PACKAGES)
 
-test-ci: test-unit ## Run the same unit-test checks in CI.
+test-ci: test-unit test-e2e ## Run the same unit-test checks in CI.
 
 e2e-images: ## Build the local CAPI/Kubemark e2e images with Dockerfiles.
 	docker buildx build --load --platform linux/amd64 -t localhost/e2e/capk:v0.13.0 -f test/images/Dockerfile.capk test/images
